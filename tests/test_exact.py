@@ -119,7 +119,7 @@ def test_min_stacks_for_zero_restow_returns_none_when_search_range_too_small():
 
 
 def test_min_stacks_for_zero_restow_is_monotonically_non_increasing_in_height():
-    """Mehr Hoehe darf den Mindestbedarf nie erhoehen (siehe ERGEBNIS.md: Hoehe hilft, saettigt aber)."""
+    """Auf dieser Route (Seed 3) steigt der Bedarf mit der Hoehe nicht. Allgemein gilt das fuer die Regel nicht, siehe den Test darunter."""
     loads, peak = make_scenario(8, 2, 3)
     prev = None
     for h in (2, 3, 4, 6, 10):
@@ -128,3 +128,40 @@ def test_min_stacks_for_zero_restow_is_monotonically_non_increasing_in_height():
             assert w <= prev
         if w is not None:
             prev = w
+
+
+def test_min_stacks_of_the_rule_is_not_monotone_in_height_on_every_route():
+    loads, _ = make_scenario(10, 3, 7627)
+    assert (min_stacks_for_zero_restow(loads, 6, 30), min_stacks_for_zero_restow(loads, 7, 30)) == (4, 5)
+
+
+# ---------------------------------------------------------------------------------------------------
+# Die Patience-Zahl gilt als Schranke nur bei unbegrenzter Hoehe
+# ---------------------------------------------------------------------------------------------------
+def test_patience_number_is_no_bound_for_low_stacks():
+    """Beispiel und Zaehlung aus README/App: 7.200 Routen je Hoehe (4-12 Haefen, Volumen 1-4, Seeds 0-199)."""
+    loads, _ = make_scenario(4, 3, 155)
+    assert min_piles_patience(flatten_load_order(loads)) == 1 and min_stacks_for_zero_restow(loads, 2, 30) == 5
+    more = {2: 0, 4: 0}
+    for n_ports in range(4, 13):
+        for vol in range(1, 5):
+            for seed in range(200):
+                loads, _ = make_scenario(n_ports, vol, seed)
+                bound = min_piles_patience(flatten_load_order(loads))
+                for h in more:
+                    more[h] += min_stacks_for_zero_restow(loads, h, 40) > bound
+    assert more == {2: 2773, 4: 138}
+
+
+def test_mean_ratio_range_from_height_four():
+    """Mittleres Verhaeltnis W* / Patience-Zahl je Einstellung (40 Routen) bei Hoehen ab 4: die in README und App genannte Spanne 55 bis 82 %."""
+    means = []
+    for h in (4, 5, 6, 8, 10):
+        for n_ports in range(4, 13):
+            for vol in range(1, 5):
+                ratios = []
+                for seed in range(40):
+                    loads, _ = make_scenario(n_ports, vol, seed)
+                    ratios.append(min_stacks_for_zero_restow(loads, h, 40) / min_piles_patience(flatten_load_order(loads)))
+                means.append(sum(ratios) / len(ratios))
+    assert 0.55 <= min(means) < 0.56 and 0.82 <= max(means) < 0.825

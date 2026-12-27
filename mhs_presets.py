@@ -1,7 +1,7 @@
 """Regler-Spezifikation, Permalink, Presets und Seed-Knopf (Standardmuster aus dem OR-Demo-Portfolio,
 siehe lcr_presets.py in leercontainer-demo).
 
-Die Stapelzahl W hat eine BERECHNETE Grenze (Patience-Grenze der aktuellen Route + Puffer, siehe
+Die Stapelzahl W hat eine BERECHNETE Grenze (Patience-Grenze bzw. hoeherer Mindestbedarf der aktuellen Route + Puffer, siehe
 mhs_evaluation.w_upper_bound). `clamp_w` begrenzt sie, statt sie zu verwerfen; die App ruft
 limit_dependent_state() vor dem Erzeugen der Regler auf (Permalink, Preset, geaenderte Haefen/Hoehe/
 Volumen/Seed) - wie beim Vorschau-Fenster der Leercontainer-Demo."""
@@ -70,9 +70,9 @@ def parse_setting(spec, raw):
 
 
 def w_bounds(n_ports, h, volume, seed):
-    """Berechnete Obergrenze des W-Reglers fuer diese Route (Patience-Grenze + Puffer)."""
+    """Berechnete Obergrenze des W-Reglers fuer diese Route und Hoehe (Patience-Grenze bzw. Mindestbedarf + Puffer)."""
     loads, _ = make_scenario(int(n_ports), int(volume), int(seed))
-    return C.W_MIN, w_upper_bound(loads)
+    return C.W_MIN, w_upper_bound(loads, int(h))
 
 
 def default_w(n_ports=C.N_PORTS_DEFAULT, h=C.H_DEFAULT, volume=C.VOLUME_DEFAULT, seed=C.SEED_DEFAULT):

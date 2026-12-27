@@ -57,11 +57,14 @@ def render_exact_panel(loads, h, n_ports, curve, static_bound_value, dyn_min, cu
     """Suchtabelle W -> Restows (Regel sortiert), Patience-Grenze als lockere Referenz, Mindestbedarf der Regel."""
     st.markdown(
         "Sucht das kleinste W, ab dem die **zielhafen-sortierte Regel** über die ganze Route **0 Restows** erreicht - kein eigener Löser, dieselbe Simulation nur wiederholt für "
-        "W = 1, 2, 3, ... Die klassische Patience-Sorting-Formel (längste streng steigende Teilfolge der Ladereihenfolge) ist eine sichere, aber SEHR lockere obere Schranke: sie "
-        "ignoriert, dass echtes Zwischenentladen unterwegs Platz freigibt."
+        "W = 1, 2, 3, ... Die klassische Patience-Sorting-Formel (längste streng steigende Teilfolge der Ladereihenfolge) ist bei unbegrenzter Höhe eine obere Schranke, dann oft sehr locker: sie "
+        "ignoriert, dass echtes Zwischenentladen unterwegs Platz freigibt. Bei niedrigen Stapeln kann die Regel mehr Stapel brauchen als die Formel."
     )
     if dyn_min is not None:
-        st.success(f"✅ Mindestbedarf der sortierten Regel auf dieser Route (Höhe {h}): **W = {dyn_min}**. Lehrbuch-Faustregel (Patience Sorting): W = {static_bound_value} - {static_bound_value - dyn_min} Stapel mehr, als die Regel braucht.")
+        diff = static_bound_value - dyn_min
+        compare = (f"{diff} Stapel mehr, als die Regel braucht" if diff > 0 else "genau so viele, wie die Regel braucht" if diff == 0
+                   else f"{-diff} Stapel weniger, als die Regel bei dieser Höhe braucht (die Faustregel gilt nur bei unbegrenzter Höhe)")
+        st.success(f"✅ Mindestbedarf der sortierten Regel auf dieser Route (Höhe {h}): **W = {dyn_min}**. Lehrbuch-Faustregel (Patience Sorting): W = {static_bound_value}, {compare}.")
     else:
         st.warning("⚠️ Kein W bis zur Sicherheitsgrenze der Suche erreicht 0 Restows bei dieser Höhe.")
     rows = []

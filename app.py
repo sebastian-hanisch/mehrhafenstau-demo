@@ -93,7 +93,7 @@ with st.sidebar:
     _exact_preview = E.exact_min(_loads_preview, int(_h_now))
     if _w_hi > _w_lo:
         w = st.slider("Stapel (Breite W)", int(_w_lo), int(_w_hi), key="w_slider",
-                      help=f"Grenze berechnet (Patience-Grenze der Route + Puffer). Mindestbedarf der sortierten Regel bei dieser Höhe/Route: W* = {_exact_preview}.")
+                      help=f"Grenze berechnet (Patience-Grenze der Route oder, wenn höher, der Mindestbedarf, plus Puffer). Mindestbedarf der sortierten Regel bei dieser Höhe/Route: W* = {_exact_preview}.")
     else:
         w = _w_lo
         st.session_state["w_slider"] = w
@@ -232,10 +232,10 @@ erhalten), bestfit unter den gültigen Stapeln. Bei komfortabel bemessener Bucht
 echten Kapazitätsgrenze (Presets "Knapp"/"Sehr knapp") zeigt sich ein robuster Unterschied.
 
 **Der Mindestbedarf der Regel und die Lehrbuch-Faustregel.** W* ist das kleinste W, für das die sortierte Regel über die ganze Route 0 Restows erreicht - per Suche live berechnet, kein separater Löser.
-Das ist der Bedarf **dieser Regel**, nicht das Minimum über alle denkbaren Stapelverfahren: eine Vollaufzählung aller Platzierungen fand in 12 von 260 Zufallsrouten (4-7 Häfen, Volumen 1-3, Höhe 2-5) ein
+Das ist der Bedarf **dieser Regel**, nicht das Minimum über alle denkbaren Stapelverfahren: eine Vollaufzählung aller Platzierungen fand in 17 von 260 Zufallsrouten (4-7 Häfen, Volumen 1-3, Höhe 2-5) ein
 Verfahren mit weniger Stapeln (Beispiel: Ladeliste [[2,4],[3,2],[5,3],[4,5],[5,5],[]] bei Höhe 4 - die Regel braucht W=3, mit zwei Stapeln geht es per Hand: 4 und 2 getrennt auf zwei Stapel legen).
-Die klassische Patience-Sorting-Formel (längste streng steigende Teilfolge der Ladereihenfolge) ist eine sichere, aber SEHR lockere obere Schranke: sie ignoriert, dass echtes Zwischenentladen
-unterwegs Platz freigibt - der dynamische Mindestbedarf der Regel liegt im Mittel nur bei etwa 55 bis 80 % der Faustregel (Voreinstellung 8 Häfen, H = 4, Volumen 2: 65 %; bei höheren Stapeln etwa 63 %, bei niedrigen Stapeln und hohem Volumen näher an der Faustregel).
+Die klassische Patience-Sorting-Formel (längste streng steigende Teilfolge der Ladereihenfolge) ist **bei unbegrenzter Höhe** eine obere Schranke: Sie ignoriert, dass echtes Zwischenentladen
+unterwegs Platz freigibt, und ist dann oft sehr locker. Bei Stapelhöhen ab 4 liegt der dynamische Mindestbedarf der Regel im Mittel bei etwa 55 bis 82 % davon (Voreinstellung 8 Häfen, H = 4, Volumen 2: 65 %). Bei niedrigen Stapeln ist die Formel keine Schranke: Die Regel kann dann mehr Stapel brauchen (Beispiel: 4 Häfen, Volumen 3, H = 2, Seed 155: Formel 1, Regel 5).
 
 **Grenzen dieses Modells** (bewusst so gewählt, damit die Aussage ehrlich bleibt):
 
@@ -261,9 +261,9 @@ neu eingelagert.
 Bedarf des besten denkbaren Verfahrens, nicht dessen Wert.
 
 **Statische Referenz (Patience Sorting).** Ohne Zwischenentladen, bei unbegrenzter Höhe, ist die minimale Stapelzahl gleich der Länge der längsten streng steigenden Teilfolge der tatsächlichen
-Ladereihenfolge (klassisches Patience-Sorting-Resultat) - beweisbar eine obere Schranke für $W^\ast(\infty)$, da echtes Zwischenentladen nie mehr Stapel braucht als der statische Fall.
+Ladereihenfolge (klassisches Patience-Sorting-Resultat) - beweisbar eine obere Schranke für $W^\ast(\infty)$, da echtes Zwischenentladen nie mehr Stapel braucht als der statische Fall. Bei endlicher Höhe $H$ gilt das nicht: $W^\ast(H)$ kann größer sein.
 
-**Vergleich über Routen.** Für die sortierte Regel gegen blind auf denselben Routen $i = 1, \dots, N$ ist $\Delta_i$ die Differenz der Restows (negativ = sortiert besser); berichtet werden Mittel und
+**Vergleich über Routen.** Für die sortierte Regel gegen blind auf denselben Routen $i = 1, \dots, M$ ist $\Delta_i$ die Differenz der Restows (negativ = sortiert besser); berichtet werden Mittel und
 Standardfehler der gepaarten Differenz. Ein Unterschied gilt als klar, wenn $|\bar\Delta| > 2 \, \mathrm{SE}(\Delta)$.
 
 Implementiert in `mhs_scenario.py` (Route), `mhs_rules.py` (Platzierungsregeln, Restow-Simulation), `mhs_exact.py` (Patience-Sorting-Referenz, Mindestbedarfs-Suche) und `mhs_evaluation.py`

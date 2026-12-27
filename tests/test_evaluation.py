@@ -9,6 +9,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import mhs_constants as C  # noqa: E402
 import mhs_evaluation as E  # noqa: E402
+from mhs_presets import w_bounds  # noqa: E402
 from mhs_rules import Infeasible, simulate  # noqa: E402
 from mhs_scenario import make_scenario  # noqa: E402
 
@@ -63,6 +64,13 @@ def test_height_curve_is_non_increasing_in_height_on_average():
 def test_w_upper_bound_is_static_bound_plus_buffer_capped_at_spec_max():
     loads, _ = make_scenario(8, 2, 0)
     assert E.w_upper_bound(loads) == min(C.W_SPEC_MAX, E.static_bound(loads) + C.W_SLIDER_BUFFER)
+
+
+def test_w_upper_bound_lets_the_needed_stack_count_be_set_for_low_stacks():
+    """8 Haefen, Volumen 2, H = 2, Seed 142: die Regel braucht 6 Stapel, die Patience-Zahl ist 3; der Regler muss bis ueber 6 reichen."""
+    loads, _ = make_scenario(8, 2, 142)
+    assert E.static_bound(loads) == 3 and E.exact_min(loads, 2) == 6
+    assert w_bounds(8, 2, 2, 142) == (C.W_MIN, 6 + C.W_SLIDER_BUFFER)
 
 
 # ---------------------------------------------------------------------------------------------------

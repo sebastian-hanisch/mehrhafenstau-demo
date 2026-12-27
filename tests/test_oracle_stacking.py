@@ -68,6 +68,17 @@ def test_rule_minimum_is_an_upper_bound_of_the_true_minimum_and_can_be_strictly_
         assert _true_min(loads, h) <= mhs_exact.min_stacks_for_zero_restow(loads, h, 30)
 
 
+def test_share_of_routes_where_another_method_needs_fewer_stacks():
+    """Die Zahl aus README und App: 17 von 260 Zufallsrouten."""
+    rng = random.Random(3)
+    fewer = 0
+    for _ in range(260):
+        loads, _ = make_scenario(rng.randint(4, 7), rng.randint(1, 3), rng.randint(0, 9999))
+        h = rng.randint(2, 5)
+        fewer += _true_min(loads, h) < mhs_exact.min_stacks_for_zero_restow(loads, h, 30)
+    assert fewer == 17
+
+
 def test_zero_restows_iff_every_stack_is_sorted_after_each_loading_step():
     rng = random.Random(8)
     for _ in range(60):

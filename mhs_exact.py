@@ -13,8 +13,9 @@ def min_piles_patience(seq):
     """Minimale Zahl Stapel (unbegrenzte Hoehe), um seq (Zielhaefen in EINER Beladereihenfolge, OHNE
     Zwischenentladen) restow-frei zu stapeln = Laenge der laengsten streng steigenden Teilfolge von seq
     (klassisches Patience-Sorting-Resultat). Nur als STATISCHE Referenz - ignoriert, dass echtes
-    Entladen zwischendurch Platz freigibt; sicher, aber sehr locker (siehe ERGEBNIS.md: im Mittel nur
-    60-64 % davon werden dynamisch tatsaechlich gebraucht)."""
+    Entladen zwischendurch Platz freigibt. Obere Schranke fuer den dynamischen Bedarf nur bei unbegrenzter
+    Hoehe (dann oft sehr locker, siehe ERGEBNIS.md: bei H = 6, Volumen 2 im Mittel 60-64 %); bei niedrigen
+    Stapeln kann die Regel mehr Stapel brauchen als diese Zahl."""
     tops = []
     for v in seq:
         idx = bisect.bisect_left(tops, v)

@@ -28,7 +28,8 @@ def route(p, seed):
 
 
 def static_bound(loads):
-    """Patience-Sorting-Grenze (sichere, aber lockere obere Schranke) dieser Route."""
+    """Patience-Sorting-Grenze dieser Route: obere Schranke fuer den Mindestbedarf nur bei unbegrenzter Hoehe (H mindestens so gross wie
+    der Spitzenbestand); bei niedrigen Stapeln kann die Regel mehr Stapel brauchen."""
     return min_piles_patience(flatten_load_order(loads))
 
 
@@ -38,10 +39,13 @@ def exact_min(loads, h, w_max=C.W_SEARCH_MAX):
     return min_stacks_for_zero_restow(loads, h, w_max)
 
 
-def w_upper_bound(loads):
-    """Obergrenze fuer den W-Regler: Patience-Grenze der Route plus Puffer (Faustregel-Naehe, Plan
-    Abschnitt 5), begrenzt auf die Spezifikationsobergrenze."""
-    return min(C.W_SPEC_MAX, static_bound(loads) + C.W_SLIDER_BUFFER)
+def w_upper_bound(loads, h=None):
+    """Obergrenze fuer den W-Regler: Patience-Grenze der Route oder, wenn die Regel bei der Hoehe h mehr braucht, ihr Mindestbedarf,
+    plus Puffer; begrenzt auf die Spezifikationsobergrenze."""
+    need = static_bound(loads)
+    if h is not None:
+        need = max(need, exact_min(loads, h) or 0)
+    return min(C.W_SPEC_MAX, need + C.W_SLIDER_BUFFER)
 
 
 # ---------------------------------------------------------------------------------------------------

@@ -9,7 +9,7 @@ N_PORTS_RANGE, N_PORTS_DEFAULT = (4, 12), 8
 H_RANGE, H_DEFAULT = (2, 10), 4
 VOLUME_RANGE, VOLUME_DEFAULT = (1, 4), 2
 SEED_RANGE, SEED_DEFAULT = (0, 9999), 0
-# W (Stapelzahl) hat eine BERECHNETE Obergrenze (Patience-Grenze der aktuellen Route + Puffer); die
+# W (Stapelzahl) hat eine BERECHNETE Obergrenze (Patience-Grenze bzw. hoeherer Mindestbedarf der Route + Puffer); die
 # Spezifikationsgrenze hier ist die weiteste denkbare, der Regler in der App begrenzt enger, siehe
 # mhs_presets.w_bounds(). W_SPEC_MAX ist zugleich die Obergrenze der Slider-Spezifikation fuer den
 # Permalink (garantiert nie kleiner als jede erreichbare Obergrenze bei den Regler-Bereichen oben).

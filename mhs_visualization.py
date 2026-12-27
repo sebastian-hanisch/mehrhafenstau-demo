@@ -47,7 +47,7 @@ def restow_curve_figure(curve, static_bound_value, dyn_min, current_w):
                                  hovertemplate=f"<b>{C.RULE_LABELS[rule]}</b><br>W=%{{x}}<br>%{{y}} Restows<extra></extra>"))
     if static_bound_value is not None and ws and static_bound_value <= ws[-1]:
         fig.add_vline(x=static_bound_value, line=dict(color=C.STATIC_BOUND_COLOR, width=2, dash="dot"),
-                      annotation_text="Patience-Grenze (statisch)", annotation_position="top", annotation_font=dict(size=11))
+                      annotation_text="Patience-Grenze (unbegrenzte Höhe)", annotation_position="top", annotation_font=dict(size=11))
     if dyn_min is not None:
         fig.add_vline(x=dyn_min, line=dict(color=C.DYN_MIN_COLOR, width=2, dash="dash"),
                       annotation_text="Mindestbedarf der Regel", annotation_position="bottom",
